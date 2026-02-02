@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>আমার হিসাব</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', 'Noto Sans Bengali', sans-serif;
+      background: linear-gradient(rgba(15,12,41,0.78), rgba(48,43,99,0.78)), 
+                  url('https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80') center/cover no-repeat fixed;
+      color: #e0e0ff;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      perspective: 1200px;
+    }
+    h2 {
+      text-align: center;
+      margin: 30px 0 40px;
+      font-size: 3em;
+      text-shadow: 0 0 25px #00ffff, 0 0 50px #ff00ff;
+      animation: neonGlow 3s infinite alternate;
+    }
+    @keyframes neonGlow {
+      from { text-shadow: 0 0 15px #00ffff, 0 0 30px #00ffff; }
+      to   { text-shadow: 0 0 30px #ff00ff, 0 0 60px #ff00ff; }
+    }
+    .card {
+      background: rgba(20,20,60,0.55);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(0,255,255,0.25);
+      border-radius: 28px;
+      padding: 28px;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 0 25px rgba(0,255,255,0.08);
+      transform-style: preserve-3d;
+      transition: all 0.5s ease;
+    }
+    .card:hover {
+      transform: translateY(-12px) rotateX(10deg) rotateY(10deg);
+      box-shadow: 0 30px 60px rgba(0,255,255,0.35), 0 0 50px rgba(0,255,255,0.45);
+    }
+    input {
+      width: 100%;
+      padding: 16px;
+      margin: 12px 0;
+      border-radius: 14px;
+      border: 1px solid rgba(0,255,255,0.35);
+      background: rgba(10,10,35,0.75);
+      color: #fff;
+      font-size: 17px;
+    }
+    input::placeholder { color: #90a0ff; }
+    button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 17px;
+      cursor: pointer;
+      transition: all 0.4s;
+    }
+    #addIncomeBtn { background: linear-gradient(45deg, #00eaff, #0095ff); box-shadow: 0 0 25px #00eaff; }
+    #addIncomeBtn:hover { box-shadow: 0 0 50px #00eaff; transform: scale(1.06); }
+    #addExpenseBtn { background: linear-gradient(45deg, #ff00ea, #ff4da6); box-shadow: 0 0 25px #ff00ea; }
+    #addExpenseBtn:hover { box-shadow: 0 0 50px #ff00ea; transform: scale(1.06); }
+    #clearBtn { background: linear-gradient(45deg, #ff4d4d, #ff8080); box-shadow: 0 0 25px #ff4d4d; }
+    #clearBtn:hover { box-shadow: 0 0 50px #ff4d4d; transform: scale(1.06); }
+    .balance {
+      font-size: 38px;
+      font-weight: 700;
+      text-align: center;
+      color: #00ffaa;
+      background: rgba(0,255,170,0.12);
+      padding: 22px;
+      border-radius: 20px;
+      border: 1px solid rgba(0,255,170,0.4);
+      text-shadow: 0 0 25px #00ffaa;
+      margin: 0;
+    }
+    ul { padding: 0; list-style: none; }
+    li {
+      background: rgba(35,35,75,0.6);
+      margin: 14px 0;
+      padding: 16px;
+      border-radius: 16px;
+      color: #ff7070;
+      font-weight: bold;
+      box-shadow: 0 6px 18px rgba(255,80,80,0.25);
+      border-left: 7px solid #ff7070;
+    }
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #a0a0ff;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <h2>📒 আমার হিসাব</h2>
+
+  <div class="card">
+    <div class="balance">মোট ব্যালান্স: <span id="balance">0</span> টাকা</div>
+  </div>
+
+  <div class="card">
+    <h3>➕ আয় যোগ করুন</h3>
+    <input type="number" id="incomeAmount" placeholder="কত টাকা পেলেন">
+    <button id="addIncomeBtn" onclick="addIncome()">আয় যোগ করুন</button>
+  </div>
+
+  <div class="card">
+    <h3>➖ খরচ যোগ করুন</h3>
+    <input type="text" id="expenseNote" placeholder="কোথায় খরচ">
+    <input type="number" id="expenseAmount" placeholder="কত টাকা খরচ">
+    <button id="addExpenseBtn" onclick="addExpense()">খরচ যোগ করুন</button>
+  </div>
+
+  <div class="card">
+    <h3>📄 খরচের লিস্ট</h3>
+    <ul id="expenseList"></ul>
+  </div>
+
+  <div class="card">
+    <button id="clearBtn" onclick="clearAll()">সব ক্লিয়ার করুন</button>
+  </div>
+
+  <footer>© Saiful Islam Arman</footer>
+
+<script>
+  let balance = Number(localStorage.getItem('balance')) || 0;
+  let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+  function updateUI() {
+    document.getElementById('balance').innerText = balance.toLocaleString('bn-BD');
+    const list = document.getElementById('expenseList');
+    list.innerHTML = '';
+    expenses.forEach(e => {
+      const li = document.createElement('li');
+      li.innerText = `${e.note} - ${e.amount.toLocaleString('bn-BD')} টাকা`;
+      list.appendChild(li);
+    });
+  }
+
+  function addIncome() {
+    const amount = Number(document.getElementById('incomeAmount').value);
+    if (amount > 0) {
+      balance += amount;
+      localStorage.setItem('balance', balance);
+      document.getElementById('incomeAmount').value = '';
+      updateUI();
+    }
+  }
+
+  function addExpense() {
+    const amount = Number(document.getElementById('expenseAmount').value);
+    const note = document.getElementById('expenseNote').value.trim();
+    if (amount > 0 && note) {
+      balance -= amount;
+      expenses.push({ note, amount });
+      localStorage.setItem('balance', balance);
+      localStorage.setItem('expenses', JSON.stringify(expenses));
+      document.getElementById('expenseAmount').value = '';
+      document.getElementById('expenseNote').value = '';
+      updateUI();
+    }
+  }
+
+  function clearAll() {
+    if (confirm("সব ডেটা মুছে ফেলব?")) {
+      balance = 0;
+      expenses = [];
+      localStorage.removeItem('balance');
+      localStorage.removeItem('expenses');
+      updateUI();
+    }
+  }
+
+  updateUI();
+</script>
+</body>
+</html>
